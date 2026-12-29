@@ -740,8 +740,37 @@ fn router_blocks_redirects_oversized_bodies_and_non_http_schemes() {
     let addr = listener.local_addr().unwrap();
     let bomb_server = thread::spawn(move || {
         let (mut stream, _) = listener.accept().unwrap();
-        let mut req = [0u8; 2048];
-        let _ = stream.read(&mut req);
+        let mut req = Vec::new();
+        let mut req_chunk = [0u8; 4096];
+        let mut expected = None;
+        loop {
+            match stream.read(&mut req_chunk) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => req.extend_from_slice(&req_chunk[..n]),
+            }
+            if expected.is_none()
+                && let Some(pos) = req.windows(4).position(|w| w == b"\r\n\r\n")
+            {
+                let headers = String::from_utf8_lossy(&req[..pos]);
+                let len = headers
+                    .lines()
+                    .find_map(|l| {
+                        let (k, v) = l.split_once(':')?;
+                        if k.eq_ignore_ascii_case("content-length") {
+                            v.trim().parse::<usize>().ok()
+                        } else {
+                            None
+                        }
+                    })
+                    .unwrap_or(0);
+                expected = Some(pos + 4 + len);
+            }
+            if let Some(total) = expected
+                && req.len() >= total
+            {
+                break;
+            }
+        }
         let body_len = 16 * 1024 * 1024 + 1024;
         let header = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {body_len}\r\nConnection: close\r\n\r\n"
@@ -756,6 +785,11 @@ fn router_blocks_redirects_oversized_bodies_and_non_http_schemes() {
             }
             sent += take;
         }
+        let _ = stream.flush();
+        let _ = stream.shutdown(std::net::Shutdown::Write);
+        let _ = stream.set_read_timeout(Some(Duration::from_millis(250)));
+        let mut drain = [0u8; 4096];
+        while matches!(stream.read(&mut drain), Ok(n) if n > 0) {}
     });
     let big_client = RouterClient::new(ProfileConfig {
         base_url: format!("http://{addr}/v1"),
