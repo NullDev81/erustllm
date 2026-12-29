@@ -1,0 +1,34 @@
+[package]
+name = "erust-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "erust"
+path = "src/main.rs"
+
+[features]
+default = []
+server = ["dep:getrandom"]
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+erust-cas.workspace = true
+erust-ledger.workspace = true
+erust-mcp.workspace = true
+erust-policy.workspace = true
+erust-router.workspace = true
+erust-stage.workspace = true
+getrandom = { version = "0.4", optional = true }
+reflink-copy.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

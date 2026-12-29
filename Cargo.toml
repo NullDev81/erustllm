@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/erust-cas",
+    "crates/erust-ledger",
+    "crates/erust-stage",
+    "crates/erust-policy",
+    "crates/erust-mcp",
+    "crates/erust-router",
+    "crates/erust-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Pure-Rust, single-binary transactional runtime for coding agents with BLAKE3 CAS, CoW staging, policy gates, and hash-chained audit ledger"
+repository = "https://github.com/NullDev81/erustllm"
+readme = "README.md"
+keywords = ["ai", "agent", "sandbox", "mcp", "blake3"]
+categories = ["command-line-utilities", "development-tools"]
+
+[workspace.dependencies]
+anyhow = "1.0"
+blake3 = "1.8"
+clap = { version = "4.5", features = ["derive"] }
+erust-cas = { version = "0.1.0", path = "crates/erust-cas" }
+erust-ledger = { version = "0.1.0", path = "crates/erust-ledger" }
+erust-mcp = { version = "0.1.0", path = "crates/erust-mcp" }
+erust-policy = { version = "0.1.0", path = "crates/erust-policy" }
+erust-router = { version = "0.1.0", path = "crates/erust-router" }
+erust-stage = { version = "0.1.0", path = "crates/erust-stage" }
+globset = "0.4"
+hex = "0.4"
+ignore = "0.4"
+reflink-copy = "0.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+similar = "2"
+tempfile = "3"
+thiserror = "2.0"
+toml = "0.8"
+ureq = { version = "2.12", default-features = false, features = ["tls"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

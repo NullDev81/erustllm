@@ -1,0 +1,23 @@
+[package]
+name = "erust-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+erust-cas.workspace = true
+erust-ledger.workspace = true
+erust-policy.workspace = true
+ignore.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+erust-cas.workspace = true
+tempfile.workspace = true
